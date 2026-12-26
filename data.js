@@ -94,13 +94,13 @@
       why: `予想される津波の高さ${mOf(cm)}は${RANGE[a]}なので「${LEVELS[a]}」です。`, src: ["joho"], make: lvl(cm) };
   };
   // しくみの問題。ans：答え、ws：まちがいの選び肢の候補（やさしいは2つ、ほかは3つ使う）、sit：問いの言い方
-  function fact(col, sit, ans, ws0, more = [], drop = []) {
+  function fact(col, sit, ans, ws0, more = [], drop = [], cue = []) {
     return (R, lv) => {
-      const ws = rankOn ? [...ws0.filter((w) => !drop.includes(w)), ...more] : ws0, si = ri(R, 0, sit.length - 1), ds = pickByRank(R, ans, shuffle(R, ws), lv === 0 ? 2 : 3);
+      const ws = rankOn ? [...ws0.filter((w) => !drop.includes(w)), ...more, ...cue] : ws0, si = ri(R, 0, sit.length - 1), ds = pickByRank(R, ans, shuffle(R, ws), lv === 0 ? 2 : 3);
       return { type: "fact", media: MEDIA[col], q: sit[si], opts: shuffle(R, [ans, ...ds]), ans, rev: false, v: `${si}:${ds.map((d) => ws.indexOf(d)).join(".")}` };
     };
   }
-  const F = (id, lv, col, src, name, look, key, why, sit, ans, ws, more, drop) => ({ id, lv, a: -1, ans, grp: null, col, name, look, key, why, src: [src], make: fact(col, sit, ans, ws, more, drop) });
+  const F = (id, lv, col, src, name, look, key, why, sit, ans, ws, more, drop, cue) => ({ id, lv, a: -1, ans, grp: null, col, name, look, key, why, src: [src], make: fact(col, sit, ans, ws, more, drop, cue) });
 
   const KINDS = [
     // ---- やさしい ----
@@ -136,7 +136,9 @@
       ["津波の最初の波と、あとから来る波。正しいのは？", "第一波が来たあと、正しい考え方は？", "津波の波の大きさについて正しいのは？"], "あとから来る波のほうが高いこともある", ["最初の波がいつもいちばん大きい", "津波の波は1回だけ来て、それで終わる", "最初の波が来て引いたら、もう安全", "あとから来る波はいつも最初より小さい", "2つ目の波が来たら、必ずそれで終わる"]),
     F("hikinami", 1, "shikumi", "gen", "引き波で始まるとは限らない", "潮が引かずに来た例もあります。", "津波は、潮が引く「引き波」から始まるとは限りません。",
       "津波は引き波で始まるとは限りません。潮が引かずに大きな波が押し寄せた例もあります。",
-      ["津波は、いつも潮が引いてから来る？", "「津波の前には必ず潮が引く」。正しい？", "津波の始まり方について正しいのは？"], "引き波で始まるとは限らない", ["必ず潮が引いてから来る", "潮が引かなければ津波は来ない", "潮が引いたら安全", "引き波は起きない", "必ず満潮のときに来る"]),
+      ["津波は、いつも潮が引いてから来る？", "「津波の前には必ず潮が引く」。正しい？", "津波の始まり方について正しいのは？"], "引き波で始まるとは限らない", ["必ず潮が引いてから来る", "潮が引かなければ津波は来ない", "潮が引いたら安全", "引き波は起きない", "必ず満潮のときに来る"], [], [],
+      // 2027-01-02 から、まちがいにも「とは限らない」を入れる（正解の「引き波で始まるとは限らない」だけが言い回しで当たらないように。rankOn と同じ日から）
+      ["引き波で始まらなければ、津波が来るとは限らない", "潮が引くとは限らないが、潮が満ちるときは津波ではない", "満潮のときだけ来るとは限らないが、干潮のときは来ない", "最初に潮が引くとは限らないが、引かなければ津波は小さい", "潮が引いたときだけ来るとは限らないが、引かなければ高台に行かなくてよい"]),
     // ---- むずかしい ----
     T(2, 20, "0.2mちょうどは、0.2m「以上」に入ります。"),
     T(2, 100, "1mちょうどは、1m「以下」に入ります。"),

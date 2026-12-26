@@ -107,6 +107,13 @@ const FACT = { tokubetsu: "特別警報", sanpun: "約3分", hayasa: "ジェッ�
   // 1問目だけでなく、いくつかの日の5問と上級3問の全部（種類と言い方・選び肢の印）を見る（種類や言い方を足すと、全部の日の問題が変わるため。shigaisen-yomi #1 の CodeRabbit）
   const snap = ["2026-11-17", "2026-11-18", "2026-12-23"].map((d) => [...G.dailyTags(d), ...G.hardTags(d)].map((t) => { const P = G.make(t); return `${P.kind}:${P.v}`; }).join(",")).join(";");
   check("過去の日（2026-11-17・11-18・12-23）の5問と上級3問が作ったときのまま（種類・言い方を足す・並べ替える・消すと変わる）", snap === PINS, snap);
+  // 「とは限らない」は正解にしか入っていなかった（100%・言葉だけで当たる。2026-12-26）。rankOn と同じ 2027-01-02 の日と練習から、まちがいにも入れる。過去の日は変えない
+  {
+    const cue = (tags) => { let n = 0, y = 0; for (const t of tags) { const P = G.make(t); for (const o of P.opts) if (o.includes("とは限らない")) { n++; if (o === P.ans) y++; } } return { n, y }; };
+    const days = (from, k) => Array.from({ length: k }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).flatMap((d) => [...G.dailyTags(d), ...G.hardTags(d)]);
+    const old = cue([...days("2026-11-13", 45), ...days("2026-12-01", 30)].filter((t) => t.startsWith("hikinami|"))), nw = cue([...days("2027-01-02", 150), ...Array.from({ length: 300 }, (_, i) => `hikinami|p${i}`)]);
+    check("「とは限らない」を含む選び肢の正解の割合：過去の日は今までのまま（100%）・2027-01-02 から練習も含めでたらめ（25%）に近づく（でたらめ＋30ポイント以内）", old.n > 0 && old.y === old.n && nw.n >= 30 && nw.y / nw.n <= 0.25 + 0.3, `過去 ${old.y}/${old.n}・これから ${nw.y}/${nw.n}`);
+  }
 }
 
 // ---- 2. ファイルの中身 ----
